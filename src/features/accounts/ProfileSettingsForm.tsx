@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { CheckIcon, EyeOpenIcon, LockClosedIcon } from "@radix-ui/react-icons";
+import { CheckIcon, EnvelopeClosedIcon, EyeOpenIcon, LockClosedIcon } from "@radix-ui/react-icons";
+import { Badge } from "@/components/ui/badge";
 import { Radio, RadioGroup, RadioIndicator } from "@ui-sdk/react/radio";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -59,6 +60,10 @@ const copy = {
     save: "Save changes",
     cancel: "Cancel",
     member: "Member",
+    account: "Account",
+    accountIntro: "The email you sign in with.",
+    email: "Sign-in email",
+    verified: "Verified",
     count: (n: number, max: number) => `${n}/${max}`,
   },
   es: {
@@ -90,6 +95,10 @@ const copy = {
     save: "Guardar cambios",
     cancel: "Cancelar",
     member: "Miembro",
+    account: "Cuenta",
+    accountIntro: "El correo con el que inicias sesión.",
+    email: "Correo de inicio de sesión",
+    verified: "Verificado",
     count: (n: number, max: number) => `${n}/${max}`,
   },
 };
@@ -106,6 +115,7 @@ export default function ProfileSettingsForm({
   avatarPreset,
   avatarAssetId,
   savedListPublic,
+  email,
   mediaAvailable,
   error,
   cancelHref,
@@ -118,6 +128,7 @@ export default function ProfileSettingsForm({
   avatarPreset: Actor["avatarPreset"];
   avatarAssetId: string | null;
   savedListPublic: boolean;
+  email?: string;
   mediaAvailable: boolean;
   error?: string;
   cancelHref: string;
@@ -299,6 +310,32 @@ export default function ProfileSettingsForm({
             </a>
           </CardContent>
         </Card>
+
+        {email && (
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <h2 className="type-headline-sm m-0">{t.account}</h2>
+              </CardTitle>
+              <CardDescription>{t.accountIntro}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center gap-4 rounded-xl bg-muted p-4">
+                <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondary-soft text-secondary">
+                  <EnvelopeClosedIcon className="size-5" />
+                </span>
+                <dl className="m-0 flex min-w-0 flex-1 flex-col gap-0.5">
+                  <dt className="text-xs font-medium text-muted-foreground">{t.email}</dt>
+                  <dd className="m-0 text-base font-semibold break-all">{email}</dd>
+                </dl>
+                <Badge variant="tag">
+                  <CheckIcon aria-hidden="true" />
+                  {t.verified}
+                </Badge>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Small screens: clear the fixed Privacy preferences button. */}
         <div className="sticky bottom-20 z-10 flex sm:bottom-4 flex-wrap items-center justify-end gap-3 rounded-xl border border-border bg-card/95 p-3 shadow-md backdrop-blur-sm">
