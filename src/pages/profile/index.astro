@@ -1,5 +1,5 @@
 ---
-import { CalendarIcon, FileTextIcon, HeartIcon, LockClosedIcon, Pencil1Icon, ReaderIcon } from '@radix-ui/react-icons';
+import { CalendarIcon, EnvelopeClosedIcon, FileTextIcon, HeartIcon, LockClosedIcon, Pencil1Icon, ReaderIcon } from '@radix-ui/react-icons';
 import AppLayout from '../../layouts/AppLayout.astro';
 import { buttonVariants } from '../../components/ui/button';
 import { Alert, AlertDescription } from '../../components/ui/alert';
@@ -42,8 +42,8 @@ const deleted = deletedResult.ok ? deletedResult.value.map((recipe) => card(reci
 const name = actor.displayName ?? (spanish ? 'Miembro' : 'Member');
 const memberSince = actor.memberSince ? new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric' }).format(new Date(actor.memberSince)) : null;
 const t = spanish
-  ? { title: 'Mi perfil', eyebrow: 'Tu cocina', edit: 'Editar perfil', since: 'Miembro desde', saved: 'Recetas guardadas', published: 'Recetas publicadas', drafts: 'Borradores', privateList: 'Favoritos privados', publicList: 'Favoritos públicos', suspended: 'Las contribuciones no están disponibles para esta cuenta. Puedes seguir explorando y guardando recetas.', unavailable: 'No pudimos cargar tus recetas. Inténtalo de nuevo en un momento.', admin: 'Administración', owner: 'Propietaria/o', noBio: 'Cuéntale a la comunidad sobre tu cocina en Editar perfil.' }
-  : { title: 'My profile', eyebrow: 'Your kitchen', edit: 'Edit profile', since: 'Member since', saved: 'Saved recipes', published: 'Published recipes', drafts: 'Drafts', privateList: 'Private favorites', publicList: 'Public favorites', suspended: 'Contributions are currently unavailable for this account. You can keep browsing and saving recipes.', unavailable: 'We couldn’t load your recipes. Please try again in a moment.', admin: 'Admin', owner: 'Owner', noBio: 'Tell the community about your cooking in Edit profile.' };
+  ? { title: 'Mi perfil', eyebrow: 'Tu cocina', edit: 'Editar perfil', since: 'Miembro desde', saved: 'Recetas guardadas', published: 'Recetas publicadas', drafts: 'Borradores', privateList: 'Favoritos privados', publicList: 'Favoritos públicos', suspended: 'Las contribuciones no están disponibles para esta cuenta. Puedes seguir explorando y guardando recetas.', unavailable: 'No pudimos cargar tus recetas. Inténtalo de nuevo en un momento.', admin: 'Administración', owner: 'Propietaria/o', noBio: 'Cuéntale a la comunidad sobre tu cocina en Editar perfil.', email: 'Correo de la cuenta', emailPrivate: 'Solo tú puedes verlo' }
+  : { title: 'My profile', eyebrow: 'Your kitchen', edit: 'Edit profile', since: 'Member since', saved: 'Saved recipes', published: 'Published recipes', drafts: 'Drafts', privateList: 'Private favorites', publicList: 'Public favorites', suspended: 'Contributions are currently unavailable for this account. You can keep browsing and saving recipes.', unavailable: 'We couldn’t load your recipes. Please try again in a moment.', admin: 'Admin', owner: 'Owner', noBio: 'Tell the community about your cooking in Edit profile.', email: 'Account email', emailPrivate: 'Only you can see this' };
 const stats = [
   { key: 'saved', label: t.saved, value: favoriteCount, icon: HeartIcon, tone: 'bg-accent text-primary-ink' },
   { key: 'published', label: t.published, value: published.length, icon: ReaderIcon, tone: 'bg-secondary-soft text-secondary' },
@@ -74,6 +74,14 @@ const stats = [
               <span class="inline-flex items-center gap-1.5">
                 <CalendarIcon aria-hidden="true" className="size-4 text-masa-foreground" />
                 {t.since} {memberSince}
+              </span>
+            )}
+            {actor.verifiedEmail && (
+              <span class="inline-flex min-w-0 items-center gap-1.5" title={t.emailPrivate}>
+                <EnvelopeClosedIcon aria-hidden="true" className="size-4 shrink-0 text-secondary" />
+                <span class="sr-only">{t.email}:</span>
+                <span class="break-all text-foreground">{actor.verifiedEmail}</span>
+                <span class="sr-only">({t.emailPrivate})</span>
               </span>
             )}
             <span class="inline-flex items-center gap-1.5">

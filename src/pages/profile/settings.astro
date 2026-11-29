@@ -60,6 +60,7 @@ const t = spanish
       avatarPreset={preset}
       avatarAssetId={actor.avatarAssetId ?? null}
       savedListPublic={field('savedListPublic') === undefined ? actor.savedListPublic : field('savedListPublic') === 'true'}
+      email={actor.verifiedEmail}
       mediaAvailable={mediaReadiness().enabled || isPreviewMode()}
       error={errorMessage || undefined}
       cancelHref={href('/profile')}

@@ -9,6 +9,7 @@ export interface Actor {
   avatarPreset: 'chile' | 'corn' | 'lime' | null;
   savedListPublic: boolean;
   memberSince?: string;
+  verifiedEmail?: string;
 }
 export class AccountError extends Error {
   readonly status: 400 | 401 | 403 | 503;
