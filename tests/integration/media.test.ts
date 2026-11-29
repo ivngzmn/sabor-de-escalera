@@ -339,3 +339,19 @@ test('a kept photo is rechecked with the server every time, so losing access sto
   expect(missing.status).toBe(404);
   expect(missing.headers.get('Cache-Control')).toBe('private, no-store');
 });
+test('admins can view photos on cookbook entries they review, but no other member\'s private photos', async () => {
+  const svc = service(); const intent = value(await svc.createUploadIntent(actor, input)); upload(intent); const asset = value(await svc.completeUpload(actor, intent.id));
+  const loose = value(await svc.createUploadIntent(actor, input)); upload(loose); const unattached = value(await svc.completeUpload(actor, loose.id));
+  const photos = [{ assetId: asset.id, caption: 'Photo', alt: '', crop: { x: 50, y: 50, zoom: 1 } }];
+  const recipe = (await pool.query<{ id: string }>("INSERT INTO recipes(owner_id,generation,input) VALUES(NULL,1,$1) RETURNING id", [{ photos }])).rows[0];
+  await pool.query("INSERT INTO cookbook_entries(import_key,recipe_id,book_pages,manifest_hash) VALUES('entry',$1,'{1}','hash')", [recipe.id]);
+  expect(await svc.readDerivative(foreign, asset.id, 'gallery')).toMatchObject({ ok: false, error: { status: 404 } });
+  for (const role of ['admin', 'owner'] as const) {
+    await pool.query('UPDATE members SET role=$2 WHERE id=$1', [foreign.id, role]);
+    expect(await svc.readDerivative(foreign, asset.id, 'gallery')).toMatchObject({ ok: true });
+    expect(await svc.checkDerivative(foreign, asset.id, 'thumb')).toMatchObject({ ok: true });
+    expect(await svc.readDerivative(foreign, unattached.id, 'gallery')).toMatchObject({ ok: false, error: { status: 404 } });
+  }
+  await pool.query('UPDATE members SET suspended=true WHERE id=$1', [foreign.id]);
+  expect(await svc.readDerivative(foreign, asset.id, 'gallery')).toMatchObject({ ok: false });
+});
