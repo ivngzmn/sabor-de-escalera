@@ -44,7 +44,7 @@ export function createMediaService({ pool, provider, ready }: Options) {
     if (!actor || !isId(actor.id)) throw new MediaError(401, 'Sign-in required.');
     // Public Actor fields are never permission evidence. Serialize grants and
     // profile/reference changes per member, rechecking current database state.
-    const member = (await client.query('SELECT id,suspended,onboarded_at FROM members WHERE id=$1 FOR UPDATE', [actor.id])).rows[0];
+    const member = (await client.query('SELECT id,role,suspended,onboarded_at FROM members WHERE id=$1 FOR UPDATE', [actor.id])).rows[0];
     if (!member) throw new MediaError(401, 'Sign-in required.');
     if (purpose && purpose !== 'avatar' && (member.suspended || !member.onboarded_at)) throw new MediaError(403, 'Contributions are currently unavailable for this account.');
     return member;
@@ -63,8 +63,13 @@ export function createMediaService({ pool, provider, ready }: Options) {
     return { intent, asset: null };
   }
   async function readableAsset(client: PoolClient, actor: Actor | null, assetId: string) {
-    await authorize(client, actor);
-    const asset = (await client.query<AssetRow>("SELECT * FROM media_assets WHERE id=$1 AND owner_id=$2 AND state='ready' FOR SHARE", [assetId, actor!.id])).rows[0];
+    const member = await authorize(client, actor);
+    // Admins review cookbook entries built from other members' photos, so a current, active admin may also
+    // read a recipe photo that a cookbook entry's recipe uses. The role is re-read here, never taken from Actor.
+    const asset = (await client.query<AssetRow>(`SELECT a.* FROM media_assets a WHERE a.id=$1 AND a.state='ready' AND (a.owner_id=$2 OR ($3 AND a.purpose='recipe' AND EXISTS (
+        SELECT 1 FROM cookbook_entries e JOIN recipes r ON r.id=e.recipe_id
+        WHERE r.input->'photos' @> jsonb_build_array(jsonb_build_object('assetId', a.id::text))))) FOR SHARE OF a`,
+      [assetId, actor!.id, ['admin', 'owner'].includes(member.role) && !member.suspended && Boolean(member.onboarded_at)])).rows[0];
     if (!asset) throw new MediaError(404, 'Photo not found.');
     return asset;
   }
